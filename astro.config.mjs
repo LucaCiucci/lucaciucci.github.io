@@ -12,6 +12,8 @@ import { unified } from '@astrojs/markdown-remark';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
+import react from '@astrojs/react';
+
 const processor = unified({
   remarkPlugins: [remarkMath],
   rehypePlugins: [
@@ -32,7 +34,7 @@ const processor = unified({
 // https://astro.build/config
 export default defineConfig({
   site: 'https://lucaciucci99.com',
-  integrations: [mdx(), icon(), sitemap()],
+  integrations: [mdx(), icon(), sitemap(), react()],
   markdown: {
     processor,
   },
