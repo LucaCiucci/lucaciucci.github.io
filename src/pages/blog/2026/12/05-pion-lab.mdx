@@ -1,0 +1,133 @@
+---
+layout: $layouts/BlogPage.astro
+title: Pion Lab (first look)
+date: 2026-12-05
+subtitle: A first look at my tiny homelab
+image: /blog/2026/12/05-pion-lab/IMG_20261203_220009938_HDR-r.webp
+imageAlt: >-
+  My compact 10-inch homelab rack setup.
+description: |
+  A first look at my compact 10-inch homelab rack,
+  built for embedded development, personal storage,
+  and computer vision experiments.
+tags:
+- Homelab
+- Hardware
+---
+
+import Tabs from "../../../../components/Tabs.astro"
+import { Callout } from '@luca/astro-ui/components';
+
+<figure>
+  <img
+    src="/blog/2026/12/05-pion-lab/IMG_20261203_220009938_HDR-r.webp"
+    alt="Pion Lab setup"
+    style="max-width: 50%;"
+  />
+  <figcaption>My compact 10-inch homelab rack setup.</figcaption>
+</figure>
+
+Meet **Pion Lab**, my little homelab packed into a 10-inch rack!
+
+The original idea was to build a simple NAS, but then I realized I had quite a few development boards lying around, many of them almost a decade old. So... why not put them to good use?
+
+The idea evolved into a compact, multipurpose lab: a test bench for embedded development, a personal NAS, and a playground for computer vision and other hardware experiments. Everything revolves around a Raspberry Pi named `pion`, connected to an assortment of microcontrollers, storage devices, and cameras.
+
+The development boards are connected to the Raspberry Pi through USB hubs. One particularly useful feature of this setup is the ability to remotely power-cycle individual devices.
+
+<Callout type="note">
+  The primary USB hub is an Amazon Basics 10-port hub (`HHU9002V1EZPR01`, product code [`B076YRSWGW`](https://www.amazon.it/dp/B076YRSWGW)) that supports
+  per-port power switching (PPPS). Using
+  [uhubctl](https://github.com/mvp/uhubctl), I can individually
+  turn ports on and off, making it easy to power-cycle connected
+  boards without physically accessing the rack.
+
+  In my setup, power switching only works when the hub is connected
+  through a USB 2.0 port. With a USB 3.0 connection, I can disable
+  the data connection, but power remains on
+  (see [this issue on `HHU9002V1EZPR01`](https://github.com/mvp/uhubctl/issues/659) and [this post](https://www.mikrocontroller.net/topic/401179)).
+</Callout>
+
+It's still very much a work in progress (as the tangled mess of wires might suggest), but I wanted to share a first look at the setup. I'll write more about its individual components and the software behind it as the project evolves.
+
+For now, here's a first attempt at mapping everything together.
+
+```mermaid tabs
+flowchart TD
+    %% Physical shelfs in my pion lab
+    subgraph lvl-0["Layer 0 (Power)"]
+        outlet[Outlet]
+        subgraph PSU[Power Supply]
+            rpi-power-supply[rpi power supply]
+            hub-power-supply-1[hub power supply]
+        end
+        rpi-power-supply --> outlet
+        hub-power-supply-1 --> outlet
+    end
+    subgraph lvl-1["Layer 1 (Boards)"]
+        subgraph breadboard-L[Breadboard L]
+            TEENSY32-1[Teensy 3.2]
+            TEENSY32-2[Teensy 3.2]
+            TEENSYLC[Teensy LC]
+            arduino-mini[Arduino Mini]
+        end
+        subgraph breadboard-R[Breadboard R]
+            TEENSY40[Teensy 4.0]
+            arduino-nano-clone["Arduino Nano (clone)"]
+            ESP32[esp32-wroom-32]
+            ESP32-with-SD[esp32-wroom-32 + SD]
+            STM32F401CCU6
+        end
+    end
+    subgraph lvl-2["Layer 2 (Boards)"]
+        HUB-1["Hub Amazon Basics 10x ppps"]
+        HUB-2["Hub Asus 4x"]
+        STM32F3DISCOVERY
+        rpi-zero-1-1-w["raspberry pi zero 1.1 w"]
+    end
+    subgraph lvl-3[Layer 3]
+        rpi[raspberry aka pion]
+        subgraph Storage
+            SD[SD Card] --> OS(raspbian)
+            SSD1T[1TB SSD]
+            SSD512GB[512GB SSD]
+        end
+        subgraph Cameras
+            rpi-hq-camera[Raspberry HQ Camera]
+            HIKROBOT[Hikrobot Camera]
+            iCube[iCube Camera]
+        end
+        rpi ~~~ Storage
+        rpi ~~~ Cameras
+    end
+    lvl-3 ~~~ lvl-2 ~~~ lvl-1 ~~~ lvl-0
+
+    %% Power connections
+    rpi --> rpi-power-supply[rpi power supply]
+    HUB-1 --> hub-power-supply-1
+
+    %% Storage connections
+    rpi -->|internal slot| SD
+    rpi -->|USB 3| SSD1T
+    rpi -->|USB 2| SSD512GB
+
+    %% Board connections
+    rpi -->|USB 2| HUB-1
+    HUB-1 --> HUB-2
+    HUB-1 --> STM32F3DISCOVERY
+    HUB-1 --> rpi-zero-1-1-w
+    HUB-2 --> TEENSY32-1
+    %% TEENSY32-2 not yet connected
+    HUB-1 --> TEENSYLC
+    %% arduino-mini not yet connected
+    HUB-1 --> TEENSY40
+    %% arduino-nano-clone not yet connected
+    HUB-1 --> ESP32
+    %% ESP32-with-SD not yet connected
+    HUB-1 --> STM32F401CCU6
+
+    %% Camera connections
+    rpi --> rpi-hq-camera
+    %% HIKROBOT not yet connected
+    %% iCube not yet connected
+```
