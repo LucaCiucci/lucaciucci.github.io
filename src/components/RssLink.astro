@@ -1,0 +1,34 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<a class="rss-link" href="/rss.xml" aria-label="RSS feed for blog posts and projects" title="RSS feed for blog posts and projects">
+  <Icon name="lucide:rss" aria-hidden="true" />
+  <span>RSS</span>
+</a>
+
+<style>
+  .rss-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .rss-link:hover {
+    color: var(--accent);
+    border-color: var(--border-accent);
+  }
+
+  .rss-link :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+</style>

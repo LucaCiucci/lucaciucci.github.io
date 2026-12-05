@@ -5,8 +5,11 @@ title: Projects
 import { PageIntro, ProjectCard, ProjectGrid } from '@luca/astro-ui/components';
 import all_projects_data from './_all.yaml';
 import { mergeProjects } from '../../utils/projects';
+import RssLink from '../../components/RssLink.astro';
 
 export const all_projects = await mergeProjects(all_projects_data.projects);
+
+<div style="text-align: right"><RssLink /></div>
 
 <PageIntro
   eyebrow="Project archive"

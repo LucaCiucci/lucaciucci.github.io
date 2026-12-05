@@ -72,5 +72,8 @@ const canonical_url = new URL(Astro.url.pathname, import.meta.env.SITE).href;
     website_id: 'ef76643a-2722-4843-8f76-c3f5e0e0538a'
   }}
 >
+  <Fragment slot="head">
+    <link rel="alternate" type="application/rss+xml" title="Luca Ciucci's Blog and Projects" href="/rss.xml" />
+  </Fragment>
   <slot />
 </Layout>
