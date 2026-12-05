@@ -10,6 +10,13 @@ function projectDate(value?: string): Date | undefined {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : undefined;
 }
 
+function imageMetadata(image: string | undefined, site: URL): string | undefined {
+  if (!image) return undefined;
+  // customData is XML, so escape URL characters that are special in attributes.
+  const url = new URL(image, site).href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<media:content url="${url}" medium="image"/><media:thumbnail url="${url}"/>`;
+}
+
 export async function GET(context: APIContext) {
   const [posts, projects] = await Promise.all([
     getCollection('blog_posts'),
@@ -23,6 +30,7 @@ export async function GET(context: APIContext) {
       pubDate: post.data.date,
       link: `/blog/${post.id}/`,
       categories: post.data.tags,
+      customData: imageMetadata(post.data.image, context.site!),
     })),
     ...projects.map((project) => ({
       title: project.data.title,
@@ -30,6 +38,7 @@ export async function GET(context: APIContext) {
       pubDate: projectDate(project.data.date),
       link: `/projects/${project.id}/`,
       categories: project.data.tags,
+      customData: imageMetadata(project.data.image, context.site!),
     })),
   ].sort((a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0));
 
@@ -37,6 +46,7 @@ export async function GET(context: APIContext) {
     title: "Luca Ciucci's Blog and Projects",
     description: 'Blog posts and projects about software, hardware, and other experiments.',
     site: context.site!,
+    xmlns: { media: 'http://search.yahoo.com/mrss/' },
     items,
   });
 }
