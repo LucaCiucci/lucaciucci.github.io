@@ -2,12 +2,19 @@ import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 
-// Project dates also contain partial dates and labels such as "TBD". Only
-// publish a pubDate when the project has an unambiguous calendar date.
+// RSS publication dates need a full date. Approximate a year or year-month as
+// its first day; descriptive labels like "TBD" are left without a date.
+function normalizeProjectDate(value?: string): string | undefined {
+  const match = value?.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  if (!match) return undefined;
+  return `${match[1]}-${match[2] ?? '01'}-${match[3] ?? '01'}`;
+}
+
 function projectDate(value?: string): Date | undefined {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : undefined;
+  const normalized = normalizeProjectDate(value);
+  if (!normalized) return undefined;
+  const date = new Date(`${normalized}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === normalized ? date : undefined;
 }
 
 function imageMetadata(image: string | undefined, site: URL): string | undefined {
