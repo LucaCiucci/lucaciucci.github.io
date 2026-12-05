@@ -14,9 +14,12 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import react from '@astrojs/react';
 
+import rehypeMermaid, { remarkMermaid } from './src/plugins/rehype-mermaid.mjs';
+
 const processor = unified({
-  remarkPlugins: [remarkMath],
+  remarkPlugins: [remarkMath, remarkMermaid],
   rehypePlugins: [
+    rehypeMermaid,
     rehypeKatex,
     rehypeSlug,
     [
@@ -37,6 +40,7 @@ export default defineConfig({
   integrations: [mdx(), icon(), sitemap(), react()],
   markdown: {
     processor,
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid-render'] },
   },
   vite: {
     plugins: [yaml()],

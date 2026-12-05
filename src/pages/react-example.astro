@@ -1,0 +1,13 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import ReactCounter from '../components/ReactCounter';
+---
+
+<MainLayout title="React Example">
+  <main>
+    <h1>React example</h1>
+    <p>This counter is a React component embedded in an Astro page.</p>
+    <ReactCounter client:load />
+    <p>Its state lives in <code>src/components/ReactCounter.tsx</code>. The <code>client:load</code> directive makes it interactive in the browser.</p>
+  </main>
+</MainLayout>
