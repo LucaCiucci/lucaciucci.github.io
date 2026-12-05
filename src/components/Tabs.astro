@@ -1,0 +1,8 @@
+---
+import type { Props as ReactTabsProps } from './Tabs.tsx';
+import Tabs from './Tabs.tsx';
+
+// Astro receives panel content through its default slot, not a children prop.
+type Props = Omit<ReactTabsProps, 'children'>;
+---
+<Tabs client:load {...Astro.props}><slot /></Tabs>

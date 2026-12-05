@@ -1,0 +1,20 @@
+---
+import { Code } from 'astro:components';
+import Tabs from './Tabs.astro';
+import { renderMermaid } from '../plugins/mermaid-renderer.mjs';
+
+interface Props {
+  source: string;
+  'aria-label'?: string;
+}
+
+const { source, 'aria-label': label = 'Mermaid diagram views' } = Astro.props;
+// Render on the server at build time; Tabs only hydrates the switching UI.
+const svg = await renderMermaid(source);
+const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+---
+
+<Tabs labels={['Diagram', 'Mermaid']} aria-label={label}>
+  <div><img {src} alt="Mermaid diagram" loading="lazy" /></div>
+  <div><Code code={source} lang="mermaid" /></div>
+</Tabs>

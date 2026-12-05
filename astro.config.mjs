@@ -40,6 +40,8 @@ export default defineConfig({
   integrations: [mdx(), icon(), sitemap(), react()],
   markdown: {
     processor,
+    // Remark marks diagrams with this internal language so Shiki leaves them
+    // intact for the Mermaid rehype plugin; `mermaid raw` still gets highlighted.
     syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid-render'] },
   },
   vite: {
